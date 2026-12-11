@@ -18,6 +18,22 @@ public abstract class LiteralContentsMixin {
 
     @Shadow public abstract String text();
 
+    // Stonecutter fell behind and Mojang renamed it for some reason :/
+    //? if >=26.4 {
+
+    @Inject(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true)
+    private <T> void onVisitUnbounded(FormattedText.ContentConsumer<T> visitor, CallbackInfoReturnable<Optional<T>> cir) {
+        String replaced = NameUtil.INSTANCE.replaceString(this.text());
+        cir.setReturnValue(visitor.accept(replaced));
+    }
+
+    @Inject(method = "visitUnbounded(Lnet/minecraft/network/chat/FormattedText$StyledContentConsumer;Lnet/minecraft/network/chat/Style;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true)
+    private <T> void onVisitUnboundedStyled(FormattedText.StyledContentConsumer<T> visitor, Style style, CallbackInfoReturnable<Optional<T>> cir) {
+        String replaced = NameUtil.INSTANCE.replaceString(this.text());
+        cir.setReturnValue(visitor.accept(style, replaced));
+    }
+    //? else {
+
     @Inject(method = "visit(Lnet/minecraft/network/chat/FormattedText$ContentConsumer;)Ljava/util/Optional;", at = @At("HEAD"), cancellable = true)
     private <T> void onVisit(FormattedText.ContentConsumer<T> visitor, CallbackInfoReturnable<Optional<T>> cir) {
         String replaced = NameUtil.INSTANCE.replaceString(this.text());
@@ -29,4 +45,6 @@ public abstract class LiteralContentsMixin {
         String replaced = NameUtil.INSTANCE.replaceString(this.text());
         cir.setReturnValue(visitor.accept(style, replaced));
     }
+
+    //?}
 }
