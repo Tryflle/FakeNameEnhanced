@@ -1,19 +1,16 @@
 package com.github.tryflle.fakenameenhanced
 
+import com.github.tryflle.fakenameenhanced.command.ClientCommands
 import com.github.tryflle.fakenameenhanced.command.FakeNameColorCommand
 import com.github.tryflle.fakenameenhanced.command.FakeNameCommand
 import com.github.tryflle.fakenameenhanced.util.Config
-import net.minecraftforge.fml.common.Mod
-import net.minecraftforge.fml.common.event.FMLInitializationEvent
-import net.minecraftforge.client.ClientCommandHandler
+import net.ornithemc.osl.entrypoints.api.client.ClientModInitializer
 
-@Mod(modid = "fakenameenhanced", useMetadata = true)
-class FakeNameEnhanced {
+class FakeNameEnhanced : ClientModInitializer {
 
-    @Mod.EventHandler
-    fun init(event: FMLInitializationEvent) {
+    override fun initClient() {
         Config.load()
-        ClientCommandHandler.instance.registerCommand(FakeNameCommand())
-        ClientCommandHandler.instance.registerCommand(FakeNameColorCommand())
+        ClientCommands.register(FakeNameCommand())
+        ClientCommands.register(FakeNameColorCommand())
     }
 }

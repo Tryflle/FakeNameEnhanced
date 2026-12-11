@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "fakenameenhanced",
+  "name": "FakeNameEnhanced",
+  "version": "${version}",
+  "environment": "*",
+  "description": "Replace your name in game.",
+  "authors": ["Tryfle"],
+  "entrypoints": {
+    "client-init": ["com.github.tryflle.fakenameenhanced.FakeNameEnhanced"],
+    "oneconfig:toggle": [
+      "com.github.tryflle.fakenameenhanced.compat.FakeNameEnhancedToggle"
+    ]
+  },
+  "mixins": [
+    "mixins.fakenameenhanced.json"
+  ]
+}

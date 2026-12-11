@@ -1,19 +1,25 @@
 package com.github.tryflle.fakenameenhanced.util
 
 import net.minecraft.client.Minecraft
+import net.minecraft.text.Formatting
 
 object NameUtil {
 
-    fun replaceString(input: String): String? {
-        return if (!Config.enabled || Minecraft.getMinecraft().thePlayer == null) {
-            input
-        } else {
-            val originalName = Minecraft.getMinecraft().thePlayer.displayNameString
-            val index = input.indexOf(originalName)
-            if (index == -1) return input
-            val formattingAfter = input.substring(index + originalName.length)
-                .takeWhile { it == '§' || it in '0'..'9' || it in 'a'..'f' || it in 'k'..'o' || it == 'r' }
-            input.replace(Minecraft.getMinecraft().thePlayer.displayNameString, Config.entry + formattingAfter)
+    @JvmOverloads
+    fun replaceString(input: String, stripFormatting: Boolean = false): String? {
+        val mc = Minecraft.getInstance()
+        val originalName = mc.player?.gameProfile?.name ?: mc.session?.username
+        if (!Config.enabled || originalName.isNullOrEmpty()) {
+            return input
         }
+        if (!input.contains(originalName, ignoreCase = true)) return input
+
+        val replacement = if (stripFormatting) {
+            Formatting.strip(Config.entry).orEmpty()
+        } else {
+            Config.entry
+        }
+        val regex = Regex(Regex.escape(originalName), RegexOption.IGNORE_CASE)
+        return input.replace(regex, Regex.escapeReplacement(replacement))
     }
 }
